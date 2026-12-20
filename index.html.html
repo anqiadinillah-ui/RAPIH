@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>RAPIH – Ruang Arsip, Persuratan, Informasi, dan Histori Sekolah</title>
+<meta name="claude:search" content="RAPIH adalah aplikasi tata kelola administrasi sekolah. Pengguna masuk sebagai admin, kepala sekolah, atau wakasek untuk mencatat surat masuk dengan pembacaan otomatis (OCR), membuat surat keluar dan mengunduhnya sebagai PDF, memberi disposisi, mengarsipkan dokumen, dan melihat laporan. Data tersimpan permanen. Tampilan hangat bernuansa krem dan terakota.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--cream:#F7F0E8;--terra:#B96843;--caramel:#C9824A;--honey:#E9B44C;--esp:#30231D;--white:#FFFDF9;--ink:#30231D;--mute:#7a6a5f;--line:#e6d9cb;--on-terra:#FFFDF9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cream:#221813;--white:#2c1f19;--ink:#F7F0E8;--mute:#b9a798;--line:#47362c;--esp:#1a110d;--terra:#d08060}}
+:root[data-theme="dark"]{--cream:#221813;--white:#2c1f19;--ink:#F7F0E8;--mute:#b9a798;--line:#47362c;--esp:#1a110d;--terra:#d08060}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.55 'Plus Jakarta Sans',system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0 0 .4em;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lcard{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:36px;width:min(420px,100%);text-align:center}
+.lcard input{text-align:left}.lcard label{text-align:center}
+.brand{font:700 2.6rem Fraunces,serif;color:var(--terra);letter-spacing:.04em;margin:0}
+.sub{font-size:.78rem;color:var(--mute);margin-bottom:22px}
+label{display:block;font-weight:600;font-size:.85rem;margin:14px 0 5px}
+input,select,textarea{width:100%;padding:10px 12px;background:var(--cream);border:1px solid var(--line);border-radius:8px}
+textarea{min-height:90px;resize:vertical}
+.pw{display:flex;gap:6px}.pw button{white-space:nowrap}
+.btn{background:var(--terra);color:var(--on-terra);border:0;border-radius:8px;padding:10px 18px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--caramel)}.btn:disabled{opacity:.55;cursor:wait}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:5px 11px;font-size:.82rem}
+.btn.full{width:100%;margin-top:20px}
+.err{color:#b3261e;font-size:.85rem;min-height:1.2em;margin-top:8px}
+.hint{font-size:.8rem;color:var(--mute);margin-top:14px}
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+nav{background:var(--esp);color:#F7F0E8;padding:22px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+nav .brand{font-size:1.7rem;padding:0 10px 18px;color:var(--honey)}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:9px 12px;border-radius:8px;cursor:pointer;opacity:.82}
+nav button:hover{background:rgba(255,255,255,.07)}
+nav button.on{background:var(--terra);opacity:1;color:#FFFDF9}
+.who{margin:18px 10px 8px;font-size:.8rem;opacity:.75}
+main{padding:28px clamp(16px,3vw,40px);max-width:1100px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.stat{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--honey);padding:14px 16px;border-radius:6px}
+.stat b{font:700 1.9rem Fraunces,serif;display:block}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:1px solid var(--line);background:none;border-radius:20px;padding:6px 14px;cursor:pointer}
+.tabs button.on{background:var(--esp);color:#F7F0E8;border-color:var(--esp)}
+.badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:.76rem;font-weight:600;background:#f3e2b8;color:#5a4210;white-space:nowrap}
+.badge.ok{background:#d8e8cf;color:#2d4a1f}.badge.warn{background:#f4d3c4;color:#7a3118}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 14px}
+.paper{background:#fff;color:#222;border:1px solid var(--line);padding:26px;font-family:Georgia,serif;font-size:.92rem;line-height:1.6;border-radius:4px}
+.flash{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));right:20px;background:var(--esp);color:#F7F0E8;padding:11px 18px;border-radius:8px;z-index:9;max-width:80vw}
+.empty{color:var(--mute);padding:18px 4px}
+.note{font-size:.85rem;color:var(--mute)}
+.banner{background:#f4d3c4;color:#7a3118;padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:.88rem}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:4px 6px 4px 12px;margin:0 6px 6px 0}
+.chip button{border:0;background:none;cursor:pointer;color:var(--mute);font-size:1rem}
+@media(max-width:760px){.shell{grid-template-columns:1fr}nav{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px}nav .brand,.who{width:100%}nav button{width:auto}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const BUILTIN={admin:{n:'Admin Tata Usaha',r:'Admin'},kepsek:{n:'Kepala Sekolah',r:'Kepala sekolah'},wakasek:{n:'Wakil Kepala Sekolah',r:'Wakasek'}};
+const M={letters:'L',dispo:'P',docs:'D',logs:'H',users:'U'};
+const CFG0={id:'main',nama:'',npsn:'',alamat:'',telp:'',email:'',kota:'Cirebon',kode:'SEK',kepsek:'',nip:'',repo:'',kat:['Undangan','Pemberitahuan','Tugas','Keterangan','Lainnya']};
+const MENU=[['dash','Dashboard'],['surat','Persuratan'],['dispo','Disposisi'],['aju','Pengajuan & Persetujuan'],['arsip','Arsip Digital'],['ingat','Pengingat Dokumen'],['hist','Histori Aktivitas'],['lap','Laporan'],['atur','Pengaturan']];
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const idDate=s=>{try{return new Date(s+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}catch(e){return s}};
+const uid=()=>Date.now()+''+Math.floor(Math.random()*1000);
+let DBH=null;
+let S={u:null,v:'dash',tab:'semua',kat:'',pw:false,err:'',draft:null,file:null,st:'identitas',ready:false,noSave:false,rs:null,q:'',cfg:{...CFG0},L:[],P:[],D:[],H:[],U:[],lf:{p:'bulan',a:day(-30),b:day(0),j:'',k:'',s:''}};
+const KAT=()=>S.cfg.kat;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=async n=>{try{return window.claude?await claude.use(n):null}catch(e){return null}};
+const flash=m=>{const e=document.createElement('div');e.className='flash';e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),3200)};
+const can=r=>S.u.r===r;
+/* ---------- penyimpanan ---------- */
+async function load(){
+ await new Promise(r=>{let n=0;const t=setInterval(()=>{if(window.claude||++n>30){clearInterval(t);r()}},100)});
+ DBH=await cap('db');
+ try{
+  for(const c of [...Object.keys(M),'cfg']){
+   let a;
+   if(DBH){a=(await DBH.collection(c).get()).docs.map(d=>d.data())}
+   else{try{a=JSON.parse(localStorage.getItem('rapih.'+c)||'[]')}catch(e){a=[]}}
+   if(c==='cfg')S.cfg={...CFG0,...(a[0]||{})};
+   else{if(c==='logs')a.sort((x,y)=>(y.ts||0)-(x.ts||0));S[M[c]]=a}
+  }
+ }catch(e){S.noSave=true}
+ S.ready=true;draw()}
+function save(c,o){
+ if(S.noSave)return;
+ if(DBH){DBH.collection(c).doc(String(o.id)).set(o).catch(e=>flash('Data belum tersimpan: '+(e.message||'ditolak')))}
+ else{try{localStorage.setItem('rapih.'+c,JSON.stringify(c==='cfg'?[S.cfg]:S[M[c]]))}catch(e){flash('Penyimpanan lokal penuh atau tidak tersedia.')}}}
+function remove(c,id){
+ if(S.noSave)return;
+ if(DBH)DBH.collection(c).doc(String(id)).delete().catch(e=>flash('Gagal menghapus: '+(e.message||'ditolak')));
+ else{try{localStorage.setItem('rapih.'+c,JSON.stringify(S[M[c]]))}catch(e){}}}
+const log=a=>{const o={id:uid(),ts:Date.now(),w:new Date().toLocaleString('id-ID'),u:S.u.n,a};S.H.unshift(o);save('logs',o)};
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+/* ---------- umum ---------- */
+const bd=s=>`<span class="badge ${/Selesai|Disetujui/.test(s)?'ok':/Menunggu|Revisi/.test(s)?'warn':''}">${esc(s)}</span>`;
+const go=(v,t)=>{S.v=v;if(t)S.tab=t;S.kat='';S.draft=null;S.file=null;draw()};
+async function login(){
+ if(!S.ready){S.err='Data sedang dimuat. Tunggu sebentar, lalu coba lagi.';draw();return}
+ const u=$('u').value.trim().toLowerCase().split('@')[0],p=$('p').value,c=S.U.find(x=>x.id===u);
+ let ok=null;
+ if(c){if(c.hash===await sha(p))ok={n:c.name,r:c.role,id:u}}
+ else if(BUILTIN[u]&&p==='rapih123')ok={...BUILTIN[u],id:u};
+ if(ok){S.u=ok;S.err='';log('Masuk ke RAPIH')}else S.err='Username atau password belum sesuai. Periksa lagi, lalu coba masuk kembali.';
+ draw()}
+function tbl(cols,rows,empty='Belum ada data.'){return rows.length?`<div class="tw"><table><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`:`<div class="empty">${empty}</div>`}
+const fcell=l=>[l.fileUrl&&String(l.fileUrl).startsWith('/_blob/')?`<a href="${esc(l.fileUrl)}" target="_blank" rel="noopener">Lihat berkas</a>`:'',l.t==='keluar'&&/Disetujui|Selesai/.test(l.st)?`<button class="btn alt sm" onclick="doPdf('${l.id}')">Unduh PDF</button>`:''].filter(Boolean).join(' ')||'-';
+const lrows=a=>a.map(l=>[l.t==='masuk'?'Masuk':'Keluar',esc(l.no),esc(l.tgl),esc(l.pihak),esc(l.perihal),esc(l.kat),bd(l.st),fcell(l)]);
+const LC=['Jenis','Nomor','Tanggal','Pihak','Perihal','Kategori','Status','Berkas'];
+function draw(){
+ const a=$('app');
+ if(!S.u){a.innerHTML=`<div class="login"><div class="lcard"><h1 class="brand">RAPIH.</h1><div class="sub">Ruang Arsip, Persuratan, Informasi, dan Histori Sekolah</div>
+ <h2>Selamat datang!</h2><p style="color:var(--mute);margin:0">Silakan masuk untuk mengakses ruang kerja RAPIH.</p>
+ <label for="u">Username / Email</label><input id="u" placeholder="Masukkan username atau email" autocomplete="username">
+ <label for="p">Password</label><div class="pw"><input id="p" type="${S.pw?'text':'password'}" placeholder="Masukkan password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><button class="btn alt sm" onclick="S.pw=!S.pw;const v=$('u').value;draw();$('u').value=v">${S.pw?'Sembunyikan':'Lihat'}</button></div>
+ <div class="err" role="alert">${S.err}</div><button class="btn full" onclick="login()">${S.ready?'LOGIN →':'Memuat data…'}</button>
+ <div class="hint">Akses khusus pengguna terdaftar.<br>Untuk mencoba: username <b>admin</b>, <b>kepsek</b>, atau <b>wakasek</b>, password <b>rapih123</b>.</div></div></div>`;return}
+ const V={dash,surat,dispo,aju,arsip,ingat,hist,lap,atur}[S.v]();
+ a.innerHTML=`<div class="shell"><nav><h1 class="brand">RAPIH.</h1>${MENU.map(([k,n])=>`<button class="${S.v===k?'on':''}" onclick="go('${k}')">${n}</button>`).join('')}<div class="who">${esc(S.u.n)}<br>${S.u.r}</div><button onclick="log('Keluar dari RAPIH');S.u=null;S.v='dash';draw()">Keluar</button></nav><main>${S.noSave?'<div class="banner">Data yang tersimpan gagal dimuat, jadi penyimpanan dimatikan agar data lama tidak tertimpa. Muat ulang halaman ini.</div>':''}${V}</main></div>`}
+function dash(){const m=S.L.filter(l=>l.t==='masuk'),k=S.L.filter(l=>l.t==='keluar'),w=S.L.filter(l=>/Menunggu|Diproses/.test(l.st)).length,e=S.D.filter(d=>(new Date(d.exp)-new Date())/864e5<=30).length;
+ return `<div class="top"><div><h2>Halo, ${esc(S.u.n)}</h2><div style="color:var(--mute)">Ringkasan aktivitas administrasi ${esc(S.cfg.nama||'sekolah')}.</div></div></div>
+ <div class="grid"><div class="stat"><b>${m.length}</b>Surat masuk</div><div class="stat"><b>${k.length}</b>Surat keluar</div><div class="stat"><b>${w}</b>Perlu ditindaklanjuti</div><div class="stat"><b>${e}</b>Dokumen hampir habis masa berlakunya</div></div>
+ <div class="panel"><h3>Surat terbaru</h3>${tbl(LC,lrows([...S.L].sort((a,b)=>b.tgl.localeCompare(a.tgl)).slice(0,5)),'Belum ada surat. Mulai dari menu Persuratan.')}</div>
+ <div class="panel"><h3>Aktivitas terakhir</h3>${tbl(['Waktu','Pengguna','Aktivitas'],S.H.slice(0,4).map(h=>[h.w,esc(h.u),esc(h.a)]))}</div>`}
+function surat(){
+ if(S.draft==='masuk')return formMasuk();if(S.draft==='keluar')return formKeluar();
+ const a=S.L.filter(l=>(S.tab==='semua'||l.t===S.tab)&&(!S.kat||l.kat===S.kat));
+ const T=[['semua','Semua surat'],['masuk','Surat masuk'],['keluar','Surat keluar']];
+ return `<div class="top"><h2>Persuratan</h2><div>${can('Admin')?`<button class="btn" onclick="S.draft='masuk';S.file=null;draw()">+ Surat masuk</button> <button class="btn alt" onclick="S.draft='keluar';draw()">+ Surat keluar</button>`:''}${can('Wakasek')?`<button class="btn alt" onclick="S.draft='keluar';draw()">+ Ajukan konsep surat</button>`:''}</div></div>
+ <div class="tabs">${T.map(([k,n])=>`<button class="${S.tab===k?'on':''}" onclick="S.tab='${k}';S.kat='';draw()">${n}</button>`).join('')}</div>
+ <div class="tabs" aria-label="Kategori surat"><button class="${!S.kat?'on':''}" onclick="S.kat='';draw()">Semua kategori</button>${KAT().map((k,i)=>`<button class="${S.kat===k?'on':''}" onclick="S.kat=S.cfg.kat[${i}];draw()">${esc(k)}</button>`).join('')}</div>
+ <div class="panel">${tbl(LC,lrows(a),'Tidak ada surat pada pilihan ini.')}</div>`}
+function formMasuk(){return `<div class="top"><h2>Surat masuk baru</h2><button class="btn alt" onclick="S.draft=null;S.file=null;draw()">Batal</button></div>
+ <div class="panel"><label for="f">Unggah atau pindai surat (foto, JPG, PNG, atau PDF)</label>
+ <input id="f" type="file" accept="image/*,.pdf" capture="environment" onchange="pick(this)">
+ <div style="margin-top:10px"><button class="btn alt sm" id="ob" onclick="ocr()" disabled>Baca otomatis (OCR)</button> <span class="note" id="os">Pilih foto atau hasil pindai surat, lalu RAPIH membaca nomor, tanggal, pengirim, tujuan, perihal, lampiran, dan ringkasan isinya.</span></div>
+ <div class="row"><div><label>Nomor surat</label><input id="mn"></div><div><label>Tanggal surat</label><input id="mt" type="date" value="${day(0)}"></div><div><label>Asal / pengirim</label><input id="mp"></div><div><label>Tujuan surat</label><input id="mu" value="Kepala Sekolah"></div><div><label>Lampiran</label><input id="ml"></div><div><label>Kategori surat</label><select id="mk">${KAT().map(k=>`<option>${esc(k)}</option>`).join('')}</select></div></div>
+ <label>Perihal</label><input id="mh"><label>Ringkasan isi</label><textarea id="mi"></textarea>
+ <button class="btn full" id="sv" onclick="saveMasuk()">Simpan surat masuk</button></div>`}
+function pick(el){S.file=el.files[0]||null;const f=S.file;$('ob').disabled=!f||!f.type.startsWith('image/');
+ $('os').textContent=!f?'':f.type.startsWith('image/')?`${f.name} siap dibaca. Tekan "Baca otomatis", lalu periksa hasilnya sebelum menyimpan.`:'PDF akan diarsipkan apa adanya. Pembacaan otomatis hanya untuk foto atau gambar, jadi isi data secara manual.'}
+function shrink(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const s=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('gambar')),'image/jpeg',.85)};i.onerror=()=>no(new Error('gambar'));i.src=u})}
+async function ocr(){
+ const sm=await cap('sample');if(!sm){flash('Pembacaan otomatis tidak tersedia di tampilan ini. Isi data secara manual.');return}
+ const b=$('ob'),st=$('os');b.disabled=true;st.textContent='Membaca surat…';
+ try{
+  const blob=await shrink(S.file);
+  const r=await sm.json(`Baca surat resmi pada gambar. Balas hanya dengan JSON berisi kunci: no (nomor surat), tgl (tanggal surat, format YYYY-MM-DD), pihak (asal/pengirim surat), tujuan (tujuan surat), perihal, lamp (lampiran, misalnya "1 berkas"), kat (pilih persis satu dari: ${KAT().join(', ')}), isi (ringkasan isi surat, 1 sampai 3 kalimat). Isi string kosong untuk bagian yang tidak terbaca. Jangan menebak.`,{images:[blob],cache:false});
+  const set=(i,v)=>{if(v)$(i).value=String(v)};
+  set('mn',r.no);if(/^\d{4}-\d{2}-\d{2}$/.test(r.tgl||''))$('mt').value=r.tgl;set('mp',r.pihak);set('mu',r.tujuan);set('ml',r.lamp);set('mh',r.perihal);set('mi',r.isi);
+  if(KAT().includes(r.kat))$('mk').value=r.kat;
+  st.textContent='Selesai dibaca. Periksa setiap bidang dan perbaiki bila ada yang keliru.';
+ }catch(e){st.textContent='Surat belum bisa dibaca ('+(e.message||e.code||'gagal')+'). Coba foto yang lebih terang dan lurus, atau isi manual.'}
+ b.disabled=false}
+async function saveMasuk(){const v=i=>$(i).value.trim();if(!v('mn')||!v('mp')||!v('mh')){flash('Nomor, pengirim, dan perihal wajib diisi.');return}
+ $('sv').disabled=true;
+ const l={id:uid(),t:'masuk',no:v('mn'),tgl:v('mt'),pihak:v('mp'),tujuan:v('mu'),perihal:v('mh'),kat:v('mk'),st:'Diproses',lamp:v('ml')||'-',isi:v('mi')};
+ if(S.file){const as=await cap('assets');
+  if(as){try{const r=await as.upload(S.file);l.fileUrl=r.url;l.fileName=S.file.name}catch(e){flash('Berkas tidak bisa disimpan ('+(e.message||'gagal')+'). Data surat tetap disimpan.')}}
+  else flash('Penyimpanan berkas hanya tersedia untuk pemilik halaman. Data surat tetap disimpan.')}
+ S.L.push(l);save('letters',l);log('Mencatat surat masuk '+l.no);S.draft=null;S.file=null;S.tab='masuk';flash('Surat masuk tersimpan di arsip.');draw()}
+const TPL=d=>`<div class="paper"><div style="text-align:center"><b>${esc(S.cfg.nama||'NAMA SEKOLAH')}</b><br><small>${esc(S.cfg.alamat)}</small></div><hr>Nomor: (diberikan saat disetujui)<br>Perihal: ${esc(d.perihal||'…')}<br><br>Kepada Yth. ${esc(d.pihak||'…')}<br><br>${esc(d.isi||'…').replace(/\n/g,'<br>')}<br><br>${esc(S.cfg.kota)}, ${esc(idDate(d.tgl))}<br>Kepala Sekolah</div>`;
+function formKeluar(){return `<div class="top"><h2>Konsep surat keluar</h2><button class="btn alt" onclick="S.draft=null;draw()">Batal</button></div>
+ <div class="panel"><div class="row"><div><label>Jenis surat</label><select id="kk">${KAT().map(k=>`<option>${esc(k)}</option>`).join('')}</select></div><div><label>Tujuan</label><input id="kp" oninput="pv()"></div><div><label>Tanggal</label><input id="kt" type="date" value="${day(0)}" oninput="pv()"></div><div><label>Lampiran</label><input id="kl"></div></div>
+ <label>Perihal</label><input id="kh" oninput="pv()"><label>Isi surat</label><textarea id="ki" oninput="pv()"></textarea>
+ <h3 style="margin-top:18px">Pratinjau (template otomatis)</h3><div id="pv">${TPL({tgl:day(0)})}</div>
+ <button class="btn full" onclick="saveKeluar()">Simpan dan ajukan ke kepala sekolah</button></div>`}
+const kd=()=>({kat:$('kk').value,pihak:$('kp').value,tgl:$('kt').value,perihal:$('kh').value,isi:$('ki').value,lamp:$('kl').value});
+function pv(){$('pv').innerHTML=TPL(kd())}
+function saveKeluar(){const d=kd();if(!d.pihak||!d.perihal||!d.isi){flash('Tujuan, perihal, dan isi surat wajib diisi.');return}
+ const l={id:uid(),t:'keluar',no:'(belum bernomor)',tgl:d.tgl,pihak:d.pihak,perihal:d.perihal,kat:d.kat,st:'Menunggu Pemeriksaan',lamp:d.lamp||'-',isi:d.isi};
+ S.L.push(l);save('letters',l);log('Membuat konsep surat keluar: '+d.perihal);S.draft=null;S.v='aju';flash('Konsep tersimpan. Status: Menunggu Pemeriksaan.');draw()}
+function dispo(){return `<div class="top"><h2>Disposisi</h2></div><div class="panel">${tbl(['Surat','Dari','Kepada','Arahan','Status',''],S.P.map(p=>{const l=S.L.find(x=>x.id===p.l)||{perihal:'(surat tidak ditemukan)'};return [esc(l.perihal),esc(p.dari),esc(p.kepada),esc(p.arah),bd(p.st),can('Wakasek')&&p.st!=='Selesai'?`<button class="btn sm" onclick="tl('${p.id}')">Tandai selesai</button>`:'']}),'Belum ada disposisi.')}</div>
+ ${can('Kepala sekolah')?`<div class="panel"><h3>Beri disposisi</h3><div class="row"><div><label>Surat masuk</label><select id="ds">${S.L.filter(l=>l.t==='masuk').map(l=>`<option value="${l.id}">${esc(l.perihal)}</option>`).join('')}</select></div><div><label>Diteruskan kepada</label><select id="dk"><option>Wakasek kurikulum</option><option>Wakasek kesiswaan</option><option>Wakasek sarana</option></select></div></div><label>Arahan</label><textarea id="da"></textarea><button class="btn" onclick="addD()">Kirim disposisi</button></div>`:''}`}
+function addD(){const a=$('da').value.trim();if(!a||!$('ds').value){flash('Pilih surat dan tulis arahan terlebih dahulu.');return}const p={id:uid(),l:$('ds').value,dari:'Kepala sekolah',kepada:$('dk').value,arah:a,st:'Menunggu tindak lanjut'};S.P.push(p);save('dispo',p);log('Memberi disposisi');flash('Disposisi terkirim.');draw()}
+function tl(id){const p=S.P.find(p=>p.id===id);p.st='Selesai';save('dispo',p);log('Menyelesaikan tindak lanjut disposisi');draw()}
+function aju(){const a=S.L.filter(l=>l.t==='keluar');
+ return `<div class="top"><div><h2>Pengajuan &amp; persetujuan</h2><div class="note">Konsep dapat disampaikan lewat dokumen cetak, bertemu langsung, atau cara lain yang biasa dipakai sekolah. Admin lalu mencatat keputusannya di sini.</div></div></div>
+ <div class="panel">${tbl(['Perihal','Tujuan','Status','Persetujuan','Tindakan'],a.map(l=>[esc(l.perihal),esc(l.pihak),bd(l.st),l.ap?`${esc(l.ap.tgl)}<br>${esc(l.ap.metode)}`:'-',act(l)]),'Belum ada konsep surat keluar.')}</div>`}
+function act(l){if(l.st==='Menunggu Pemeriksaan'||l.st==='Revisi'){
+ if(can('Admin')||can('Kepala sekolah'))return `<select id="m${l.id}" style="width:auto"><option>Langsung di aplikasi</option><option>Dokumen cetak</option><option>Komunikasi langsung</option></select> <button class="btn sm" onclick="dec('${l.id}',1)">Setuju</button> <button class="btn alt sm" onclick="dec('${l.id}',0)">Minta revisi</button>`;return '-'}
+ if(l.st==='Disetujui')return `<button class="btn alt sm" onclick="doPdf('${l.id}')">Unduh PDF</button> ${can('Admin')?`<button class="btn sm" onclick="fin('${l.id}')">Tandai sudah dikirim dan arsipkan</button>`:''}`;
+ return l.st==='Selesai'?`Tersimpan di arsip <button class="btn alt sm" onclick="doPdf('${l.id}')">Unduh PDF</button>`:'-'}
+const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+function dec(id,ok){const l=S.L.find(x=>x.id===id);l.st=ok?'Disetujui':'Revisi';l.ap={tgl:day(0),metode:$('m'+id).value};
+ if(ok&&l.no.startsWith('(')){const n=S.L.filter(x=>x.t==='keluar'&&!x.no.startsWith('(')).length+1,d=new Date();l.no=`${String(n).padStart(3,'0')}/${S.cfg.kode||'SEK'}/${ROM[d.getMonth()]}/${d.getFullYear()}`}
+ save('letters',l);log((ok?'Mencatat persetujuan: ':'Mencatat permintaan revisi: ')+l.perihal);flash(ok?'Persetujuan dicatat. Surat kini bisa diunduh sebagai PDF.':'Permintaan revisi dicatat.');draw()}
+function fin(id){const l=S.L.find(x=>x.id===id);l.st='Selesai';save('letters',l);log('Mengarsipkan surat final: '+l.no);flash('Surat final masuk ke arsip surat keluar.');draw()}
+async function doPdf(id){
+ const l=S.L.find(x=>x.id===id),c=S.cfg;
+ if(!window.jspdf){flash('Pustaka PDF belum termuat. Muat ulang halaman, lalu coba lagi.');return}
+ const d=new jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,m=25;let y=22;
+ d.setFont('times','bold');d.setFontSize(14);d.text((c.nama||'NAMA SEKOLAH').toUpperCase(),W/2,y,{align:'center'});
+ d.setFont('times','normal');d.setFontSize(10);
+ [c.alamat,[c.telp&&'Telp. '+c.telp,c.email].filter(Boolean).join('  |  '),c.npsn&&'NPSN '+c.npsn].filter(Boolean).forEach(t=>{y+=5;d.text(t,W/2,y,{align:'center',maxWidth:W-2*m})});
+ y+=4;d.setLineWidth(.6);d.line(m,y,W-m,y);y+=9;d.setFontSize(11.5);
+ [['Nomor',l.no],['Lampiran',l.lamp||'-'],['Perihal',l.perihal]].forEach(([k,v])=>{d.text(k,m,y);d.text(': '+v,m+25,y,{maxWidth:W-2*m-25});y+=6});
+ d.text(idDate(l.tgl).replace(/^/,(c.kota||'')+', '),W-m,y-18,{align:'right'});
+ y+=6;d.text('Kepada Yth.',m,y);y+=6;d.text(l.pihak,m,y,{maxWidth:W-2*m});y+=12;
+ const body=d.splitTextToSize(l.isi||'',W-2*m);d.text(body,m,y,{lineHeightFactor:1.5});y+=body.length*6.2+14;
+ if(y>235){d.addPage();y=30}
+ d.text('Hormat kami,',W-m-60,y);y+=6;d.text('Kepala Sekolah',W-m-60,y);y+=26;
+ d.setFont('times','bold');d.text(c.kepsek||'(nama kepala sekolah)',W-m-60,y);d.setFont('times','normal');if(c.nip)d.text('NIP '+c.nip,W-m-60,y+5);
+ const fn=('surat-'+l.no.replace(/[^\w-]+/g,'-')+'.pdf');
+ const dl=await cap('downloads');
+ if(!dl){flash('Unduhan hanya tersedia bagi pengguna yang membuka halaman ini lewat claude.ai.');return}
+ try{await dl.save({filename:fn,data:d.output('blob')});log('Mengunduh PDF surat '+l.no)}catch(e){flash('Unduhan dibatalkan atau gagal ('+(e.code||e.message||'')+').')}}
+function arsip(){const q=S.q||'';const a=S.L.filter(l=>(l.t==='masuk'||l.st==='Selesai'||l.st==='Disetujui')&&(l.perihal+l.no+l.pihak).toLowerCase().includes(q.toLowerCase()));
+ return `<div class="top"><h2>Arsip digital</h2><input style="max-width:260px" placeholder="Cari nomor, perihal, pengirim" value="${esc(q)}" oninput="S.q=this.value;const p=this.selectionStart;draw();const i=document.querySelector('main input');i.focus();i.setSelectionRange(p,p)"></div><div class="panel">${tbl(LC,lrows(a),'Tidak ada dokumen yang cocok.')}</div>`}
+function ingat(){const r=S.D.map(d=>({...d,n2:Math.ceil((new Date(d.exp)-new Date())/864e5)})).sort((a,b)=>a.n2-b.n2);
+ return `<div class="top"><h2>Pengingat dokumen</h2></div><div class="panel">${tbl(['Dokumen','Kategori','Berlaku sampai','Sisa waktu',''],r.map(d=>[esc(d.n),esc(d.kat),esc(d.exp),d.n2<0?`<span class="badge warn">Kedaluwarsa ${-d.n2} hari lalu</span>`:d.n2<=30?`<span class="badge warn">${d.n2} hari lagi</span>`:`<span class="badge ok">${d.n2} hari lagi</span>`,can('Admin')?`<button class="btn alt sm" onclick="delDoc('${d.id}')">Hapus</button>`:'']),'Belum ada dokumen yang dipantau.')}</div>
+ ${can('Admin')?`<div class="panel"><h3>Tambah dokumen</h3><div class="row"><div><label>Nama dokumen</label><input id="dn"></div><div><label>Kategori</label><input id="dc"></div><div><label>Berlaku sampai</label><input id="de" type="date"></div></div><button class="btn" style="margin-top:14px" onclick="addDoc()">Simpan pengingat</button></div>`:''}`}
+function addDoc(){const n=$('dn').value.trim(),e=$('de').value;if(!n||!e){flash('Nama dan tanggal berlaku wajib diisi.');return}const o={id:uid(),n,kat:$('dc').value.trim()||'Lainnya',exp:e};S.D.push(o);save('docs',o);log('Menambah pengingat: '+n);draw()}
+function delDoc(id){S.D=S.D.filter(d=>d.id!==id);remove('docs',id);log('Menghapus pengingat dokumen');draw()}
+function hist(){return `<div class="top"><h2>Histori aktivitas</h2></div><div class="panel">${tbl(['Waktu','Pengguna','Aktivitas'],S.H.slice(0,200).map(h=>[esc(h.w),esc(h.u),esc(h.a)]),'Belum ada aktivitas.')}</div>`}
+function setP(p){const n={hari:0,minggu:7,bulan:30,tahun:365}[p];S.lf.p=p;if(n!==undefined){S.lf.a=day(-n);S.lf.b=day(0)}draw()}
+function lap(){const f=S.lf;
+ const a=S.L.filter(l=>l.tgl>=f.a&&l.tgl<=f.b&&(!f.j||l.t===f.j)&&(!f.k||l.kat===f.k)&&(!f.s||l.st===f.s));
+ const op=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+ return `<div class="top"><h2>Laporan</h2></div><div class="panel"><div class="tabs">${[['hari','Harian'],['minggu','Mingguan'],['bulan','Bulanan'],['tahun','Tahunan'],['rentang','Rentang tanggal']].map(([k,n])=>`<button class="${f.p===k?'on':''}" onclick="setP('${k}')">${n}</button>`).join('')}</div>
+ <div class="row"><div><label>Dari</label><input type="date" value="${f.a}" onchange="S.lf.a=this.value;S.lf.p='rentang';draw()"></div><div><label>Sampai</label><input type="date" value="${f.b}" onchange="S.lf.b=this.value;S.lf.p='rentang';draw()"></div>
+ <div><label>Jenis surat</label><select onchange="S.lf.j=this.value;draw()"><option value="">Semua</option><option value="masuk" ${f.j==='masuk'?'selected':''}>Masuk</option><option value="keluar" ${f.j==='keluar'?'selected':''}>Keluar</option></select></div>
+ <div><label>Kategori</label><select onchange="S.lf.k=this.value;draw()"><option value="">Semua</option>${op(KAT(),f.k)}</select></div>
+ <div><label>Status</label><select onchange="S.lf.s=this.value;draw()"><option value="">Semua</option>${op(['Diproses','Selesai','Menunggu tindak lanjut','Menunggu Pemeriksaan','Revisi','Disetujui'],f.s)}</select></div></div></div>
+ <div class="grid"><div class="stat"><b>${a.length}</b>Total surat</div><div class="stat"><b>${a.filter(l=>l.t==='masuk').length}</b>Masuk</div><div class="stat"><b>${a.filter(l=>l.t==='keluar').length}</b>Keluar</div></div>
+ <div class="panel">${tbl(LC,lrows(a),'Tidak ada surat pada periode dan filter ini.')}</div>`}
+/* ---------- pengaturan ---------- */
+const ST=[['identitas','Identitas Sekolah'],['pengguna','Manajemen Pengguna'],['akses','Hak Akses'],['kategori','Kategori Arsip'],['backup','Backup Data'],['tentang','Tentang RAPIH']];
+function atur(){const adm=can('Admin');
+ const body={identitas,pengguna,akses,kategori,backup,tentang}[S.st]();
+ return `<div class="top"><h2>Pengaturan</h2></div><div class="tabs">${ST.map(([k,n])=>`<button class="${S.st===k?'on':''}" onclick="S.st='${k}';draw()">${n}</button>`).join('')}</div>${!adm&&S.st!=='akses'&&S.st!=='tentang'?'<div class="note" style="margin-bottom:10px">Hanya Admin yang dapat mengubah bagian ini.</div>':''}${body}`}
+const ro=()=>can('Admin')?'':'disabled';
+function identitas(){const c=S.cfg,F=[['nama','Nama sekolah'],['npsn','NPSN'],['alamat','Alamat'],['telp','Telepon'],['email','Email'],['kota','Kota (untuk tanggal surat)'],['kode','Kode surat (contoh: SEK)'],['kepsek','Nama kepala sekolah'],['nip','NIP kepala sekolah']];
+ return `<div class="panel"><p class="note">Data ini dipakai pada kop dan tanda tangan surat PDF.</p><div class="row">${F.map(([k,n])=>`<div><label for="c_${k}">${n}</label><input id="c_${k}" value="${esc(c[k])}" ${ro()}></div>`).join('')}</div>${can('Admin')?`<button class="btn" style="margin-top:16px" onclick="saveId()">Simpan identitas</button>`:''}</div>`}
+function saveId(){['nama','npsn','alamat','telp','email','kota','kode','kepsek','nip'].forEach(k=>S.cfg[k]=$('c_'+k).value.trim());save('cfg',S.cfg);log('Memperbarui identitas sekolah');flash('Identitas sekolah tersimpan.');draw()}
+function pengguna(){const cu=S.U.map(u=>[esc(u.id),esc(u.name),esc(u.role),can('Admin')?`<button class="btn alt sm" onclick="delU('${esc(u.id)}')">Hapus</button>`:'']);
+ const bi=Object.entries(BUILTIN).filter(([k])=>!S.U.some(u=>u.id===k)).map(([k,v])=>[k,esc(v.n),v.r,'<span class="note">Akun bawaan (password rapih123). Ganti dengan membuat akun dengan username yang sama.</span>']);
+ return `<div class="panel">${tbl(['Username','Nama','Peran',''],[...bi,...cu])}</div>
+ ${can('Admin')?`<div class="panel"><h3>Tambah atau ganti akun</h3><div class="row"><div><label>Username</label><input id="nu"></div><div><label>Nama lengkap</label><input id="nn"></div><div><label>Peran</label><select id="nr"><option>Admin</option><option>Kepala sekolah</option><option>Wakasek</option></select></div><div><label>Password (minimal 6 karakter)</label><input id="np" type="password" autocomplete="new-password"></div></div><button class="btn" style="margin-top:14px" onclick="addU()">Simpan akun</button></div>`:''}`}
+async function addU(){const id=$('nu').value.trim().toLowerCase(),name=$('nn').value.trim(),p=$('np').value;if(!/^[a-z0-9._-]+$/.test(id)||!name||p.length<6){flash('Isi username (huruf kecil/angka), nama, dan password minimal 6 karakter.');return}
+ const o={id,name,role:$('nr').value,hash:await sha(p)};S.U=S.U.filter(u=>u.id!==id);S.U.push(o);save('users',o);log('Menyimpan akun '+id);flash('Akun tersimpan.');draw()}
+function delU(id){S.U=S.U.filter(u=>u.id!==id);remove('users',id);log('Menghapus akun '+id);draw()}
+function akses(){const R=[['Mencatat surat masuk dan keluar','✓','–','–'],['Mengajukan konsep surat','✓','–','✓'],['Menyetujui surat','Mencatat hasil','✓','–'],['Memberi disposisi','–','✓','–'],['Menindaklanjuti disposisi','–','–','✓'],['Mengelola arsip dan pengingat','✓','Lihat','Sesuai kewenangan'],['Melihat laporan','✓','✓','Lihat'],['Mengelola pengaturan dan pengguna','✓','–','–']];
+ return `<div class="panel"><p class="note">Hak akses ditetapkan oleh sistem berdasarkan peran akun.</p>${tbl(['Kegiatan','Admin','Kepala sekolah','Wakasek'],R)}</div>`}
+function kategori(){return `<div class="panel"><p class="note">Kategori ini muncul pada pilihan jenis surat, filter persuratan, dan laporan.</p><div>${KAT().map((k,i)=>`<span class="chip">${esc(k)}${can('Admin')?`<button aria-label="Hapus ${esc(k)}" onclick="delK(${i})">×</button>`:''}</span>`).join('')}</div>
+ ${can('Admin')?`<div class="pw" style="margin-top:12px;max-width:380px"><input id="nk" placeholder="Kategori baru" onkeydown="if(event.key==='Enter')addK()"><button class="btn" onclick="addK()">Tambah</button></div>`:''}</div>`}
+function addK(){const v=$('nk').value.trim();if(!v||KAT().includes(v)){flash('Tulis nama kategori yang belum ada.');return}S.cfg.kat.push(v);save('cfg',S.cfg);log('Menambah kategori '+v);draw()}
+function delK(i){if(KAT().length<2){flash('Minimal harus ada satu kategori.');return}const k=S.cfg.kat.splice(i,1);save('cfg',S.cfg);log('Menghapus kategori '+k);draw()}
+function backup(){const r=S.rs;return `<div class="panel"><h3>Unduh cadangan</h3><p class="note">Berisi semua surat, disposisi, dokumen, akun, histori, dan pengaturan dalam satu berkas JSON. Berkas surat yang diunggah tidak ikut, hanya tautannya.</p><button class="btn" onclick="doBackup()" ${ro()}>Unduh cadangan data</button></div>
+ <div class="panel"><h3>Pulihkan dari cadangan</h3><p class="note">Data dalam cadangan digabung ke data sekarang. Entri dengan nomor identitas yang sama akan ditimpa.</p><input type="file" accept=".json,application/json" onchange="readBk(this)" ${ro()}>
+ ${r?`<p>Cadangan terbaca: ${(r.letters||[]).length} surat, ${(r.dispo||[]).length} disposisi, ${(r.docs||[]).length} dokumen, ${(r.users||[]).length} akun.</p><button class="btn" onclick="doRestore()">Pulihkan sekarang</button>`:''}</div>`}
+async function doBackup(){const o={versi:1,tanggal:new Date().toISOString(),cfg:S.cfg,letters:S.L,dispo:S.P,docs:S.D,logs:S.H,users:S.U},dl=await cap('downloads');
+ if(!dl){flash('Unduhan hanya tersedia bagi pengguna yang membuka halaman ini lewat claude.ai.');return}
+ try{await dl.save({filename:`rapih-cadangan-${day(0)}.json`,data:JSON.stringify(o,null,1)});log('Mengunduh cadangan data')}catch(e){flash('Unduhan dibatalkan atau gagal.')}}
+async function readBk(el){const f=el.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.versi!==1)throw 0;S.rs=d;draw()}catch(e){flash('Berkas bukan cadangan RAPIH yang valid.')}}
+function doRestore(){const d=S.rs;for(const c of Object.keys(M)){const arr=S[M[c]];(d[c]||[]).forEach(o=>{if(!o||o.id==null)return;const i=arr.findIndex(x=>x.id===o.id);i<0?arr.push(o):arr[i]=o;save(c,o)})}
+ if(d.cfg){S.cfg={...CFG0,...d.cfg};save('cfg',S.cfg)}S.rs=null;log('Memulihkan data dari cadangan');flash('Data berhasil dipulihkan.');draw()}
+function tentang(){const r=S.cfg.repo,ok=/^https:\/\//.test(r);
+ return `<div class="panel"><h3>RAPIH.</h3><p>Ruang Arsip, Persuratan, Informasi, dan Histori Sekolah. Versi 1.1.</p><p class="note">Membantu sekolah mencatat surat masuk dan keluar, mengurus persetujuan dan disposisi, menyimpan arsip digital, dan menyusun laporan.</p>
+ <p>Penyimpanan data: <b>${DBH?'basis data halaman (permanen)':'peramban ini saja (localStorage)'}</b></p>
+ <p>Repositori kode: ${ok?`<a href="${esc(r)}" target="_blank" rel="noopener">${esc(r)}</a>`:'<span class="note">belum ditautkan</span>'}</p>
+ ${can('Admin')?`<label for="rp">Tautan repositori (https://…)</label><div class="pw" style="max-width:520px"><input id="rp" value="${esc(r)}" placeholder="https://github.com/nama/rapih"><button class="btn" onclick="saveRepo()">Simpan</button></div>`:''}</div>`}
+function saveRepo(){const v=$('rp').value.trim();if(v&&!/^https:\/\//.test(v)){flash('Tautan harus diawali https://');return}S.cfg.repo=v;save('cfg',S.cfg);log('Memperbarui tautan repositori');draw()}
+draw();load();
+</script>
+</body>
+</html>
